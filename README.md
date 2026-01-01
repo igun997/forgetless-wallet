@@ -1,308 +1,210 @@
-# Hardhat Boilerplate
+# Forgetless Wallet
 
-A production-ready Hardhat boilerplate with TypeScript, Bun, multi-network support, and best practices.
+A permissionless vault smart contract where users are identified by WebAuthn passkeys (Google Passkey) instead of traditional Ethereum addresses.
 
-## Use This Template
+**Live App**: [https://wallet.enitip.com](https://wallet.enitip.com)
 
-```bash
-# Using degit (recommended)
-bunx degit cds-id/syuper-bilierplit my-project
-cd my-project
-bun install
+**Documentation**: [https://github.com/igun997/forgetless-wallet/tree/main/docs](https://github.com/igun997/forgetless-wallet/tree/main/docs)
 
-# Or using git clone
-git clone https://github.com/cds-id/syuper-bilierplit.git my-project
-cd my-project
-rm -rf .git
-bun install
-git init
+## Overview
+
+Forgetless Wallet allows users to:
+
+- **Register** with their Google Passkey (WebAuthn P256 credentials)
+- **Receive deposits** from any wallet (ETH and ERC20 tokens)
+- **Withdraw funds** by signing with their passkey - no private keys needed!
+
+## Key Features
+
+| Feature | Description |
+|---------|-------------|
+| Passkey Authentication | Users identified by P256 public keys, not EOA addresses |
+| Multi-Token Support | Supports ETH and any ERC20 token (USDC, USDT, DAI, etc.) |
+| Permissionless | No admin controls, fully decentralized |
+| Gas Efficient | Uses RIP-7212 precompile on Base for P256 verification |
+
+## How It Works
+
+```
+┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   User creates  │     │  Anyone sends   │     │  User signs     │
+│   passkey &     │────▶│  ETH/tokens to  │────▶│  withdrawal     │
+│   registers     │     │  credential ID  │     │  with passkey   │
+└─────────────────┘     └─────────────────┘     └─────────────────┘
 ```
 
-## Features
+1. **Register**: Create a passkey and register your P256 public key on-chain
+2. **Deposit**: Anyone can deposit ETH or ERC20 tokens to your credential ID
+3. **Withdraw**: Sign a withdrawal request with your passkey to claim funds
 
-- Solidity 0.8.20 with optimizer and viaIR enabled
-- TypeScript support with TypeChain
-- Bun as package manager (fast installs)
-- Multi-network configuration (local, testnet, mainnet)
-- OpenZeppelin contracts included
-- Gas reporting and coverage tools
-- Contract verification support (Etherscan, Basescan)
-- No `.env` file - uses Hardhat vars for secure configuration
+## Supported Networks
+
+| Network | Chain ID | P256 Support | Status |
+|---------|----------|--------------|--------|
+| Base | 8453 | RIP-7212 (native) | Recommended |
+| Base Sepolia | 84532 | RIP-7212 (native) | Testnet |
+| Ethereum | 1 | Solidity fallback | Supported |
+| Sepolia | 11155111 | Solidity fallback | Testnet |
+
+## Quick Start
+
+### Installation
+
+```bash
+git clone https://github.com/igun997/forgetless-wallet.git
+cd forgetless-wallet
+bun install
+```
+
+### Development Commands
+
+```bash
+# Compile contracts
+bun run compile
+
+# Run tests
+bun test
+
+# Run tests with coverage
+bun run test:coverage
+
+# Start local node
+bun run node
+
+# Deploy to local node
+bun run deploy:local
+
+# Deploy to Base Sepolia
+bun run deploy:base-sepolia
+
+# Deploy to Base Mainnet
+bun run deploy:base
+```
 
 ## Project Structure
 
 ```
-├── contracts/          # Solidity smart contracts
-├── scripts/            # Deployment scripts
-├── test/               # Test files
-├── artifacts/          # Compiled contracts (generated)
-├── cache/              # Hardhat cache (generated)
-├── typechain-types/    # TypeChain types (generated)
-├── hardhat.config.ts   # Hardhat configuration
-├── tsconfig.json       # TypeScript configuration
-└── package.json        # Dependencies and scripts
+├── contracts/
+│   ├── ForgetlessWallet.sol          # Main vault contract
+│   ├── interfaces/
+│   │   └── IForgetlessWallet.sol     # Interface & types
+│   └── mocks/
+│       └── MockERC20.sol             # Test token
+├── docs/                              # GitBook documentation
+├── scripts/
+│   └── deploy.ts                      # Deployment script
+├── test/
+│   └── ForgetlessWallet.test.ts      # Test suite
+└── hardhat.config.ts                  # Hardhat configuration
 ```
 
-## Quick Start
+## Contract API
 
-### 1. Install Dependencies
+### Registration
 
-```bash
-bun install
+```solidity
+function register(
+    bytes calldata credentialId,
+    bytes32 publicKeyX,
+    bytes32 publicKeyY
+) external
 ```
 
-### 2. Compile Contracts
+### Deposits
 
-```bash
-bun run compile
+```solidity
+// Deposit ETH
+function depositETH(bytes calldata credentialId) external payable
+
+// Deposit ERC20 tokens
+function depositToken(
+    bytes calldata credentialId,
+    address token,
+    uint256 amount
+) external
 ```
 
-### 3. Run Tests
+### Withdrawals
 
-```bash
-bun test
+```solidity
+// Withdraw ETH with passkey signature
+function withdrawETH(
+    WithdrawalRequest calldata request,
+    bytes calldata authData
+) external
+
+// Withdraw tokens with passkey signature
+function withdrawToken(
+    WithdrawalRequest calldata request,
+    bytes calldata authData
+) external
 ```
 
----
+### View Functions
 
-## Configuration (Hardhat Vars)
+```solidity
+function getETHBalance(bytes calldata credentialId) external view returns (uint256)
+function getTokenBalance(bytes calldata credentialId, address token) external view returns (uint256)
+function getNonce(bytes calldata credentialId) external view returns (uint256)
+function isUserRegistered(bytes calldata credentialId) external view returns (bool)
+```
 
-This project uses **Hardhat vars** instead of `.env` files for secure configuration.
+## Deployment
 
-### Setting Variables
+### Prerequisites
 
 ```bash
-# Required for deployment to testnet/mainnet
+# Set deployer private key
 bunx hardhat vars set DEPLOYER_PRIVATE_KEY
 
-# Required for contract verification
-bunx hardhat vars set ETHERSCAN_API_KEY     # For Ethereum networks
-bunx hardhat vars set BASESCAN_API_KEY      # For Base networks
-
-# Optional: Custom RPC URLs (defaults provided)
-bunx hardhat vars set SEPOLIA_RPC_URL
-bunx hardhat vars set BASE_SEPOLIA_RPC_URL
-bunx hardhat vars set MAINNET_RPC_URL
-bunx hardhat vars set BASE_RPC_URL
-
-# Optional: For gas reporting in USD
-bunx hardhat vars set COINMARKETCAP_API_KEY
+# Set BaseScan API key for verification
+bunx hardhat vars set BASESCAN_API_KEY
 ```
 
-### Viewing Variables
+### Deploy to Base
 
 ```bash
-bunx hardhat vars list
-```
-
-### Deleting Variables
-
-```bash
-bunx hardhat vars delete VARIABLE_NAME
-```
-
----
-
-## Deployment Guide
-
-### Available Networks
-
-| Network      | Chain ID | Type       | Command                       |
-|--------------|----------|------------|-------------------------------|
-| hardhat      | 31337    | Local      | `bun test` (in-memory)        |
-| localhost    | 31337    | Local      | `bun run deploy:local`        |
-| sepolia      | 11155111 | Testnet    | `bun run deploy:sepolia`      |
-| baseSepolia  | 84532    | Testnet    | `bun run deploy:base-sepolia` |
-| mainnet      | 1        | Production | `bun run deploy:mainnet`      |
-| base         | 8453     | Production | `bun run deploy:base`         |
-
----
-
-### Local Deployment
-
-Deploy to a local Hardhat node for development and testing.
-
-#### Step 1: Start Local Node
-
-```bash
-bun run node
-```
-
-This starts a local Ethereum node at `http://127.0.0.1:8545` with pre-funded accounts.
-
-#### Step 2: Deploy (in a new terminal)
-
-```bash
-bun run deploy:local
-```
-
----
-
-### Sepolia Testnet Deployment
-
-Deploy to Ethereum Sepolia testnet.
-
-#### Prerequisites
-
-1. Get Sepolia ETH from a faucet:
-   - https://sepoliafaucet.com
-   - https://www.alchemy.com/faucets/ethereum-sepolia
-
-2. Set your deployer private key:
-   ```bash
-   bunx hardhat vars set DEPLOYER_PRIVATE_KEY
-   ```
-
-3. (Optional) Set a custom RPC:
-   ```bash
-   bunx hardhat vars set SEPOLIA_RPC_URL
-   ```
-
-#### Deploy
-
-```bash
-bun run deploy:sepolia
-```
-
-#### Verify Contract
-
-```bash
-bunx hardhat verify --network sepolia <CONTRACT_ADDRESS> <CONSTRUCTOR_ARGS>
-```
-
----
-
-### Base Sepolia Testnet Deployment
-
-Deploy to Base Sepolia testnet.
-
-#### Prerequisites
-
-1. Get Base Sepolia ETH:
-   - Bridge from Sepolia: https://bridge.base.org
-   - Or use faucet: https://www.coinbase.com/faucets/base-ethereum-goerli-faucet
-
-2. Set your deployer private key:
-   ```bash
-   bunx hardhat vars set DEPLOYER_PRIVATE_KEY
-   ```
-
-3. (Optional) Set BaseScan API key for verification:
-   ```bash
-   bunx hardhat vars set BASESCAN_API_KEY
-   ```
-
-#### Deploy
-
-```bash
+# Testnet
 bun run deploy:base-sepolia
-```
 
-#### Verify Contract
-
-```bash
-bun run verify:base-sepolia <CONTRACT_ADDRESS> <CONSTRUCTOR_ARGS>
-```
-
----
-
-### Production Deployment (Mainnet)
-
-Deploy to Ethereum mainnet or Base mainnet.
-
-#### Prerequisites
-
-1. **IMPORTANT**: Ensure you have real ETH in your deployer wallet
-2. Double-check your contract code and tests
-3. Consider a security audit for production contracts
-
-4. Set your deployer private key:
-   ```bash
-   bunx hardhat vars set DEPLOYER_PRIVATE_KEY
-   ```
-
-5. Set API keys for verification:
-   ```bash
-   bunx hardhat vars set ETHERSCAN_API_KEY   # For Ethereum mainnet
-   bunx hardhat vars set BASESCAN_API_KEY    # For Base mainnet
-   ```
-
-#### Deploy to Ethereum Mainnet
-
-```bash
-bun run deploy:mainnet
-```
-
-#### Deploy to Base Mainnet
-
-```bash
+# Mainnet
 bun run deploy:base
 ```
 
-#### Verify on Mainnet
+### Verify Contract
 
 ```bash
-# Ethereum
-bun run verify:mainnet <CONTRACT_ADDRESS> <CONSTRUCTOR_ARGS>
-
-# Base
-bun run verify:base <CONTRACT_ADDRESS> <CONSTRUCTOR_ARGS>
+bunx hardhat verify --network base <CONTRACT_ADDRESS>
 ```
 
----
+## Security
 
-## Available Scripts
+### Trust Model
 
-| Script                      | Description                           |
-|-----------------------------|---------------------------------------|
-| `bun run compile`           | Compile contracts                     |
-| `bun test`                  | Run tests                             |
-| `bun run test:coverage`     | Run tests with coverage report        |
-| `bun run test:gas`          | Run tests with gas reporting          |
-| `bun run node`              | Start local Hardhat node              |
-| `bun run deploy:local`      | Deploy to localhost                   |
-| `bun run deploy:sepolia`    | Deploy to Ethereum Sepolia            |
-| `bun run deploy:base-sepolia` | Deploy to Base Sepolia              |
-| `bun run deploy:mainnet`    | Deploy to Ethereum mainnet            |
-| `bun run deploy:base`       | Deploy to Base mainnet                |
-| `bun run clean`             | Clean build artifacts                 |
-| `bun run typechain`         | Generate TypeChain types              |
+- WebAuthn origin/RP ID verification is NOT performed on-chain
+- Contract relies on authenticator/browser to enforce origin binding
+- Users MUST interact only through trusted frontends
 
----
+### Security Features
 
-## Adding Your Own Contracts
+- Nonce-based replay protection
+- EIP-712 domain separator for cross-chain protection
+- ReentrancyGuard on all withdrawal functions
+- SafeERC20 for token transfers
 
-1. Create your contract in `contracts/`
-2. Update `scripts/deploy.ts` for your contract
-3. Write tests in `test/`
-4. Compile and test:
-   ```bash
-   bun run compile
-   bun test
-   ```
+### Supported Tokens
 
----
+| Token Type | Supported |
+|------------|-----------|
+| Standard ERC20 | Yes |
+| 6/8/18 decimals | Yes |
+| Fee-on-transfer | No |
+| Rebasing tokens | No |
 
-## Security Considerations
+## Dependencies
 
-- Never commit private keys
-- Use Hardhat vars (not `.env`) for sensitive data
-- Audit contracts before mainnet deployment
-- Test thoroughly on testnets first
-- Use OpenZeppelin contracts when possible
-
----
-
-## Resources
-
-- [Hardhat Documentation](https://hardhat.org/docs)
-- [Solidity Documentation](https://docs.soliditylang.org)
-- [OpenZeppelin Contracts](https://docs.openzeppelin.com/contracts)
-- [Bun Documentation](https://bun.sh/docs)
-- [Etherscan](https://etherscan.io)
-- [Basescan](https://basescan.org)
-
----
+- [Solady](https://github.com/vectorized/solady) - WebAuthn & P256 verification
+- [OpenZeppelin](https://github.com/OpenZeppelin/openzeppelin-contracts) - SafeERC20, ReentrancyGuard
 
 ## License
 
