@@ -2,6 +2,10 @@
 
 A permissionless vault smart contract where users are identified by WebAuthn passkeys (Google Passkey) instead of traditional Ethereum addresses.
 
+**GitHub**: [https://github.com/igun997/forgetless-wallet](https://github.com/igun997/forgetless-wallet)
+
+**Live App**: [https://wallet.enitip.com](https://wallet.enitip.com)
+
 ## Overview
 
 Forgetless Wallet allows users to:

@@ -9,7 +9,7 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-repo/forgetless-wallet.git
+git clone https://github.com/igun997/forgetless-wallet.git
 cd forgetless-wallet
 
 # Install dependencies
