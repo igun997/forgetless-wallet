@@ -89,8 +89,12 @@ Deployment complete!
 
 | Network | Address | Explorer |
 |---------|---------|----------|
-| Base Sepolia | TBD | [BaseScan](https://sepolia.basescan.org) |
+| Base Sepolia | `0xe28B90cb851c9bc144e3Ad0737310ABCF6f13c91` | [View on BaseScan](https://sepolia.basescan.org/address/0xe28B90cb851c9bc144e3Ad0737310ABCF6f13c91) |
 | Base Mainnet | TBD | [BaseScan](https://basescan.org) |
+
+## Contract ABI
+
+The contract ABI is available at [abi.json](abi.json).
 
 ## Frontend Application
 

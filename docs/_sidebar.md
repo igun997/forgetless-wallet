@@ -2,5 +2,7 @@
 * [Getting Started](getting-started.md)
 * [Architecture](architecture.md)
 * [API Reference](api-reference.md)
+* [Frontend Guide](frontend-guide.md)
 * [Security](security.md)
 * [Deployment](deployment.md)
+* [Contract ABI](abi.json)
