@@ -31,6 +31,7 @@ const BASESCAN_API_KEY = vars.get('BASESCAN_API_KEY', '');
 // RPC URLs with public defaults
 const SEPOLIA_RPC_URL = vars.get('SEPOLIA_RPC_URL', 'https://rpc.sepolia.org');
 const BASE_SEPOLIA_RPC_URL = vars.get('BASE_SEPOLIA_RPC_URL', 'https://sepolia.base.org');
+const LISK_SEPOLIA_RPC_URL = vars.get('LISK_SEPOLIA_RPC_URL', 'https://rpc.sepolia-api.lisk.com');
 const MAINNET_RPC_URL = vars.get('MAINNET_RPC_URL', 'https://eth.drpc.org');
 const BASE_RPC_URL = vars.get('BASE_RPC_URL', 'https://mainnet.base.org');
 
@@ -66,6 +67,11 @@ const config: HardhatUserConfig = {
       chainId: 84532,
       accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
     },
+    liskSepolia: {
+      url: LISK_SEPOLIA_RPC_URL,
+      chainId: 4202,
+      accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
+    },
 
     // ============ Production Networks ============
     mainnet: {
@@ -85,11 +91,28 @@ const config: HardhatUserConfig = {
     coinmarketcap: process.env.COINMARKETCAP_API_KEY,
   },
   sourcify: {
-    enabled: true,
+    enabled: false,
   },
   etherscan: {
-    // Etherscan V2 API - single key for all networks
-    apiKey: ETHERSCAN_API_KEY || BASESCAN_API_KEY,
+    apiKey: {
+      // Etherscan V2 API - single key for supported networks
+      mainnet: ETHERSCAN_API_KEY || BASESCAN_API_KEY,
+      sepolia: ETHERSCAN_API_KEY || BASESCAN_API_KEY,
+      base: ETHERSCAN_API_KEY || BASESCAN_API_KEY,
+      baseSepolia: ETHERSCAN_API_KEY || BASESCAN_API_KEY,
+      // Blockscout doesn't require API key
+      liskSepolia: 'empty',
+    },
+    customChains: [
+      {
+        network: 'liskSepolia',
+        chainId: 4202,
+        urls: {
+          apiURL: 'https://sepolia-blockscout.lisk.com/api',
+          browserURL: 'https://sepolia-blockscout.lisk.com',
+        },
+      },
+    ],
   },
   paths: {
     sources: './contracts',
